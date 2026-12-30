@@ -45,6 +45,24 @@
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>3.5.1</version>
             </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.8.0</version>
+                <configuration>
+                    <mainClass>com.example.docsync.ApiDocsCli</mainClass>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>generate</id>
+                        <configuration><arguments><argument>generate</argument></arguments></configuration>
+                    </execution>
+                    <execution>
+                        <id>check</id>
+                        <configuration><arguments><argument>check</argument></arguments></configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 </project>
