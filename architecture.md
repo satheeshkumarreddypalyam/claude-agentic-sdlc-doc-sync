@@ -1,5 +1,7 @@
 Status: APPROVED (2026-12-29)
 
+Amended 2026-12-30 for design review findings DR-1, DR-2, DR-3 and DR-5 (see `design-review.md`).
+
 # Architecture: Automated Documentation Sync (ADS-002)
 
 Based on the approved `requirements.md`.
@@ -94,7 +96,16 @@ EmployeeResponse getById(long id);
 
 The initial implementation supports record-based DTOs only. Request and response DTOs, and list element DTOs, must be records. A non-record DTO is rejected as an unsupported type (FR-5e). This keeps reflection simple and field ordering deterministic.
 
-Field types are limited to those in "Supported DTO field types" in `requirements.md`.
+Field types are limited to those in "Supported DTO field types" in `requirements.md`. A field is valid only if it is:
+
+- a supported scalar (`String`, a numeric primitive or wrapper, `boolean` or `Boolean`), or
+- exactly `List<R>`, where `R` is a concrete record with only scalar fields.
+
+Everything else is an FR-5e violation, including raw `List`, `List<?>`, wildcard bounds, `List<String>` and an element record that itself contains a list.
+
+### Path placeholders and parameters
+
+Placeholders and path parameters must match one to one (FR-5c). A repeated placeholder, a repeated path parameter name, and unbalanced or empty braces are violations.
 
 ### Sample Employee Management API
 
@@ -114,6 +125,8 @@ Field types are limited to those in "Supported DTO field types" in `requirements
 
 Each endpoint gets a heading, description, parameter table, request and response field tables, and status codes. List element DTOs get their own table.
 
+Type names are written in code spans (for example `` `List<Skill>` ``), so GitHub does not read them as HTML. A list response (`responseList = true`) is labelled as a list, for example "Response: list of `EmployeeResponse`".
+
 Output is UTF-8 with explicit `\n` line endings and no timestamps. `|` and line breaks in descriptions are escaped or collapsed.
 
 ### Deterministic ordering (NFR-1)
@@ -131,7 +144,8 @@ Output is UTF-8 with explicit `\n` line endings and no timestamps. `|` and line 
 - `check` is read-only. A missing file or any difference other than CRLF/LF is a failure.
 - A drift failure prints the file, the first differing line (expected and actual) and the fix command.
 - Exit codes: 0 success; 1 drift, invalid definitions or file error; 2 usage error.
-- The documentation path is fixed at `docs/api.md` and takes no user input. Tests pass a temporary path to `ApiDocsCli.run(...)`.
+- The documentation path is fixed at `docs/api.md` and takes no user input.
+- `ApiDocsCli.run` takes the mode arguments, API class list, document path and output and error streams, and returns the exit code. `main` supplies the registry, `docs/api.md`, `System.out` and `System.err`. Tests supply fixture classes, a temporary path and captured streams.
 - `main` calls `System.exit` only on failure, so a successful run does not cut Maven short.
 
 ## Maven commands
@@ -155,14 +169,14 @@ JUnit 5 is the only third-party library (test scope). Invalid fixtures live in t
 
 | # | Test | Covers |
 |---|---|---|
-| 1 | Sample document is complete, and two renders are byte-identical | AC-1, AC-2 |
+| 1 | Sample document is complete, with types in code spans and list responses labelled, and two renders are byte-identical | AC-1, AC-2 |
 | 2 | `check` passes for matching LF and CRLF files | AC-3 |
 | 3 | `check` reports an edited document and a changed definition, file unchanged | AC-4 |
 | 4 | `check` with a missing file fails and creates nothing | AC-5 |
 | 5 | Blank description | AC-6 |
 | 6 | Duplicate method and path | AC-7 |
-| 7 | Placeholder mismatch, both directions | AC-8 |
-| 8 | No status code, and unsupported DTO type | AC-9 |
+| 7 | Placeholder mismatch in both directions, repeated names, and unbalanced or empty braces | AC-8 |
+| 8 | No status code, and unsupported DTO types, including a nested list and `List<String>` | AC-9 |
 | 9 | Invalid `generate` leaves the file unchanged | AC-10 |
 | 10 | Missing or unknown mode | AC-11 |
 | 11 | Committed `docs/api.md` is current | AC-12 |
