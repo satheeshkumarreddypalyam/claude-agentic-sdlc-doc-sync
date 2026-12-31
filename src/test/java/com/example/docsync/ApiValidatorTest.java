@@ -48,8 +48,22 @@ class ApiValidatorTest {
                 violations(InvalidFixtures.Placeholders.class));
     }
 
+    /** Every supported scalar type, primitive and wrapper. */
+    private record AllScalars(String text,
+            byte b, short s, int i, long l, float f, double d, boolean flag,
+            Byte boxedByte, Short boxedShort, Integer boxedInt, Long boxedLong,
+            Float boxedFloat, Double boxedDouble, Boolean boxedFlag) {
+    }
+
+    private interface AllScalarsApi {
+        @ApiEndpoint(method = HttpMethod.GET, path = "/scalars", description = "d", status = 200,
+            request = AllScalars.class, response = AllScalars.class)
+        void scalars();
+    }
+
     @Test
     void missingStatusAndUnsupportedDtoTypesFail() {
+        assertEquals(List.of(), violations(AllScalarsApi.class));
         assertEquals(List.of("GET /none (NoStatus.none): [FR-5d] no status code"),
                 violations(InvalidFixtures.NoStatus.class));
 

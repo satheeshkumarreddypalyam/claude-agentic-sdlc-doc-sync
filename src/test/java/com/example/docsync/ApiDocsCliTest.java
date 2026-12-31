@@ -101,6 +101,14 @@ class ApiDocsCliTest {
         assertEquals(1, result.code());
         assertContains(result.err(), "Invalid API definitions:", "[FR-5d] no status code");
         assertEquals("existing content\n", Files.readString(document, UTF_8));
+
+        // check validates too: it reports the violation, not drift.
+        Result checked = run(List.of(InvalidFixtures.NoStatus.class), document, "check");
+
+        assertEquals(1, checked.code());
+        assertContains(checked.err(), "Invalid API definitions:", "[FR-5d] no status code");
+        assertFalse(checked.err().contains("is out of date"), checked.err());
+        assertEquals("existing content\n", Files.readString(document, UTF_8));
     }
 
     @Test

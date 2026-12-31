@@ -137,6 +137,17 @@ class MarkdownRendererTest {
                 "\na \\| b &lt;c&gt; &amp; d\n",
                 "### Response: none\n");
         assertFalse(escaped.contains("\r"));
+
+        // Status codes declared out of order are listed in ascending order.
+        assertContains(
+                MarkdownRenderer.render(ApiReader.read(List.of(UnorderedStatusApi.class))),
+                "### Status codes\n\n- 200\n- 201\n- 404\n");
+    }
+
+    private interface UnorderedStatusApi {
+        @ApiEndpoint(method = HttpMethod.GET, path = "/x", description = "d",
+            status = {404, 200, 201})
+        void unordered();
     }
 
     private static String renderSample() {
